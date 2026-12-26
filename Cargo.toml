@@ -1,0 +1,21 @@
+[package]
+name = "exa-protect"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "ExaProtect Lite — high-performance block/container event logger, inspector, and lookup plugin for Pumpkin MC"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+exa-core = { git = "https://github.com/zhevonez/exa-core", features = ["app", "storage", "commands", "text", "i18n", "config"] }
+pumpkin-plugin-api = { git = "https://github.com/Pumpkin-MC/Pumpkin" }
+serde = { version = "1.0", features = ["derive"] }
+tracing = "0.1"
+
+[profile.release]
+lto = true
+opt-level = "s"
+codegen-units = 1
+strip = "symbols"

@@ -89,28 +89,9 @@ pub fn build_root_command(state: Arc<ProtectState>) -> Command {
     };
 
     let lookup_node = |literal: &str| {
-        // 5 вложенных SingleWord-токенов (u:, r:, t:, a:, b:) дают нативный per-token tab-complete
-        // в Brigadier без зависимости от greedy-вариантов StringType.
-        let f5 = CommandNode::argument("f5", &single_word)
-            .suggest(LookupSuggest(Arc::clone(&state)))
-            .execute(LookupCmd(Arc::clone(&state)));
-        let f4 = CommandNode::argument("f4", &single_word)
-            .suggest(LookupSuggest(Arc::clone(&state)))
-            .execute(LookupCmd(Arc::clone(&state)))
-            .then(f5);
-        let f3 = CommandNode::argument("f3", &single_word)
-            .suggest(LookupSuggest(Arc::clone(&state)))
-            .execute(LookupCmd(Arc::clone(&state)))
-            .then(f4);
-        let f2 = CommandNode::argument("f2", &single_word)
-            .suggest(LookupSuggest(Arc::clone(&state)))
-            .execute(LookupCmd(Arc::clone(&state)))
-            .then(f3);
-        let f1 = CommandNode::argument("f1", &single_word)
-            .suggest(LookupSuggest(Arc::clone(&state)))
-            .execute(LookupCmd(Arc::clone(&state)))
-            .then(f2);
-
+        // Greedy-строка обязательна в Brigadier: SingleWord запрещает символы `:`, `#` и `*`,
+        // из-за чего клиент отклоняет токены вида `u:name`, `u:#explosion`, `a:container`, `b:*_door`.
+        let greedy = ArgumentType::String(StringType::Greedy);
         CommandNode::literal(literal)
             .execute(kit.player_cmd(
                 Arc::clone(&state),
@@ -120,7 +101,11 @@ pub fn build_root_command(state: Arc<ProtectState>) -> Command {
                     Ok(0)
                 },
             ))
-            .then(f1)
+            .then(
+                CommandNode::argument("query", &greedy)
+                    .suggest(LookupSuggest(Arc::clone(&state)))
+                    .execute(LookupCmd(Arc::clone(&state))),
+            )
     };
 
     let near_node = |literal: &str| {
@@ -338,10 +323,10 @@ impl CommandHandler for LookupCmd {
         let prefix = self.0.app.prefix();
         let player = require_player(&sender, "&cOnly players can use this command.", Some(&prefix))?;
 
-        let tokens: Vec<String> = ["f1", "f2", "f3", "f4", "f5"]
-            .into_iter()
-            .filter_map(|key| get_arg_str(&args, key))
-            .filter(|s| !s.trim().is_empty())
+        let raw_query = get_arg_str(&args, "query").unwrap_or_default();
+        let tokens: Vec<String> = raw_query
+            .split_whitespace()
+            .map(str::to_owned)
             .collect();
         if tokens.is_empty() {
             self.0.send_player_msg(&player, "lookup.usage", &[]);
@@ -598,7 +583,13 @@ impl CommandSuggestionHandler for LookupSuggest {
         request: SuggestionRequest,
     ) -> CommandSuggestions {
         let raw = request.remaining;
-        let lower = raw.trim().to_ascii_lowercase();
+        let split_at = match raw.rfind(char::is_whitespace) {
+            Some(idx) => idx + raw[idx..].chars().next().map_or(1, char::len_utf8),
+            None => 0,
+        };
+        let prefix_before = &raw[..split_at];
+        let token = &raw[split_at..];
+        let lower = token.to_ascii_lowercase();
         let mut candidates: Vec<String> = Vec::new();
 
         if let Some(user_prefix) = lower.strip_prefix("u:") {
@@ -695,9 +686,12 @@ impl CommandSuggestionHandler for LookupSuggest {
             })
             .collect();
 
+        let token_start = request.start + prefix_before.encode_utf16().count() as u32;
+        let token_len = token.encode_utf16().count() as u32;
+
         CommandSuggestions {
-            start: request.start,
-            length: raw.len() as u32,
+            start: token_start,
+            length: token_len,
             values,
         }
     }

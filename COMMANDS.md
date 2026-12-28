@@ -30,56 +30,49 @@
 - **DESCRIPTION (American English):** Switch to another page of your last inspector or lookup query results.
 - **DESCRIPTION (Russian):** Переключает страницу результатов последнего запроса инспектора или поиска.
 
-## 5. Teleport
-- **COMMAND:** `exaprotect tp <x> <y> <z>`
-- **ALIASES:** `ep tp`
-- **PERMISSION NODE:** `ExaProtect:lookup`
-- **DESCRIPTION (American English):** Teleport to the block coordinates of a logged history entry (also triggered automatically by clicking coordinates in chat).
-- **DESCRIPTION (Russian):** Телепортирует к координатам записи из истории (также срабатывает автоматически при клике по координатам в чате).
-
-## 6. Status
+## 5. Status
 - **COMMAND:** `exaprotect status`
 - **ALIASES:** `ep status`
 - **PERMISSION NODE:** `ExaProtect:admin`
 - **DESCRIPTION (American English):** Display binary journal storage metrics, disk usage, pending write buffer size, interned tables, and active inspector count.
 - **DESCRIPTION (Russian):** Показывает статистику бинарного журнала: объём на диске, число регионов, состояние буфера записи, таблицы интернирования и количество активных инспекторов.
 
-## 7. Flush
+## 6. Flush
 - **COMMAND:** `exaprotect flush`
 - **ALIASES:** `ep flush`
 - **PERMISSION NODE:** `ExaProtect:admin`
 - **DESCRIPTION (American English):** Immediately flush all buffered in-memory journal records to disk.
 - **DESCRIPTION (Russian):** Принудительно сбрасывает все накопленные в памяти записи журнала на диск.
 
-## 8. Purge
+## 7. Purge
 - **COMMAND:** `exaprotect purge <duration>`
 - **ALIASES:** `ep purge`
 - **PERMISSION NODE:** `ExaProtect:admin`
 - **DESCRIPTION (American English):** Permanently delete journal records older than the specified duration (for example, `30d` or `7d`) and compact region files.
 - **DESCRIPTION (Russian):** Навсегда удаляет записи журнала старше указанного периода (например, `30d` или `7d`) и сжимает регион-файлы.
 
-## 9. Reload
+## 8. Reload
 - **COMMAND:** `exaprotect reload`
 - **ALIASES:** `ep reload`
 - **PERMISSION NODE:** `ExaProtect:admin`
 - **DESCRIPTION (American English):** Reload `config.json` and localization files without restarting the server.
 - **DESCRIPTION (Russian):** Перезагружает `config.json` и файлы локализаций без перезапуска сервера.
 
-## 10. Language
+## 9. Language
 - **COMMAND:** `exaprotect lang [auto|locale]`
 - **ALIASES:** `ep lang`
 - **PERMISSION NODE:** `ExaProtect:use`
 - **DESCRIPTION (American English):** Change your personal plugin display language (`en_us`, `ru_ru`, or `auto`).
 - **DESCRIPTION (Russian):** Меняет личный язык отображения сообщений плагина (`en_us`, `ru_ru` или `auto`).
 
-## 11. Help
+## 10. Help
 - **COMMAND:** `exaprotect help`
 - **ALIASES:** `ep help`
 - **PERMISSION NODE:** `ExaProtect:use`
 - **DESCRIPTION (American English):** Display the list of ExaProtect commands available to your permission level.
 - **DESCRIPTION (Russian):** Показывает список команд ExaProtect, доступных для вашего уровня прав.
 
-## 12. About
+## 11. About
 - **COMMAND:** `exaprotect about`
 - **ALIASES:** `ep about`
 - **PERMISSION NODE:** `ExaProtect:use`

@@ -76,7 +76,6 @@ Plus smart **spam protection** (so rapid clicks or hoppers don't flood your logs
 | `/ep lookup <filters...>` | Search history using filters (`u:`, `r:`, `t:`, `a:`, `b:`) |
 | `/ep near [radius]` | Quickly view recent events near you |
 | `/ep page <number>` | Browse through search result pages |
-| `/ep tp <x> <y> <z>` | Teleport to a logged event |
 | `/ep lang` | Switch your personal language (`en_us` / `ru_ru`) |
 | `/ep purge <duration>` | Manually delete logs older than the specified time |
 

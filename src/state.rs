@@ -239,7 +239,7 @@ impl ProtectState {
 
     /// Собирает богатый `TextComponent` для одной записи журнала:
     /// - hover-подсказка с точным UTC-временем, полным ID блока и координатами;
-    /// - при `show_coords = true` кликабельные координаты `(x, y, z)` для `/ep tp <x> <y> <z>`.
+    /// - при `show_coords = true` кликабельные координаты `(x, y, z)` для `/tp <x> <y+1> <z>`.
     #[must_use]
     pub fn format_record_component(
         &self,
@@ -303,7 +303,7 @@ impl ProtectState {
         .hover_show_text(legacy(&hover_text));
 
         if show_coords {
-            let tp_cmd = format!("/ep tp {} {} {}", rec.x, rec.y, rec.z);
+            let tp_cmd = format!("/tp {} {} {}", rec.x, rec.y.saturating_add(1), rec.z);
             let tp_hover = self
                 .app
                 .i18n

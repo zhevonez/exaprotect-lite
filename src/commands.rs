@@ -29,9 +29,9 @@ pub fn build_root_command(state: Arc<ProtectState>) -> Command {
         HelpEntry::new("/ep page <number>", "Switch page of last results")
             .desc_key("help.page")
             .perm("use"),
-        HelpEntry::new("/ep tp <x> <y> <z>", "Teleport to entry coordinates")
-            .desc_key("help.tp")
-            .perm("lookup"),
+        // HelpEntry::new("/ep tp <x> <y> <z>", "Teleport to entry coordinates")
+        //     .desc_key("help.tp")
+        //     .perm("lookup"),
         HelpEntry::new("/ep status", "Show journal storage statistics")
             .desc_key("help.status")
             .perm("admin"),
@@ -147,46 +147,47 @@ pub fn build_root_command(state: Arc<ProtectState>) -> Command {
         )
     };
 
-    let tp_node = CommandNode::literal("tp").then(
-        CommandNode::argument("x", &single_word).then(
-            CommandNode::argument("y", &single_word).then(
-                CommandNode::argument("z", &single_word).execute(kit.player_cmd(
-                    Arc::clone(&state),
-                    Some("lookup"),
-                    |st, player, _server, args| async move {
-                        let Some(pos) = parse_xyz_args(&args) else {
-                            st.send_player_msg(&player, "tp.invalid_coords", &[]);
-                            return Ok(0);
-                        };
-                        let world = player.get_world();
-                        let yaw = player.get_yaw();
-                        let pitch = player.get_pitch();
-                        player
-                            .teleport(
-                                (
-                                    f64::from(pos.x) + 0.5,
-                                    f64::from(pos.y) + 1.0,
-                                    f64::from(pos.z) + 0.5,
-                                ),
-                                Some(yaw),
-                                Some(pitch),
-                                world,
-                            )
-                            .await;
-                        let x_s = pos.x.to_string();
-                        let y_s = pos.y.to_string();
-                        let z_s = pos.z.to_string();
-                        st.send_player_msg(
-                            &player,
-                            "tp.done",
-                            &[("x", &x_s), ("y", &y_s), ("z", &z_s)],
-                        );
-                        Ok(1)
-                    },
-                )),
-            ),
-        ),
-    );
+    // Disabled: clickable lookup coordinates use vanilla `/tp` directly.
+    // let tp_node = CommandNode::literal("tp").then(
+    //     CommandNode::argument("x", &single_word).then(
+    //         CommandNode::argument("y", &single_word).then(
+    //             CommandNode::argument("z", &single_word).execute(kit.player_cmd(
+    //                 Arc::clone(&state),
+    //                 Some("lookup"),
+    //                 |st, player, _server, args| async move {
+    //                     let Some(pos) = parse_xyz_args(&args) else {
+    //                         st.send_player_msg(&player, "tp.invalid_coords", &[]);
+    //                         return Ok(0);
+    //                     };
+    //                     let world = player.get_world();
+    //                     let yaw = player.get_yaw();
+    //                     let pitch = player.get_pitch();
+    //                     player
+    //                         .teleport(
+    //                             (
+    //                                 f64::from(pos.x) + 0.5,
+    //                                 f64::from(pos.y) + 1.0,
+    //                                 f64::from(pos.z) + 0.5,
+    //                             ),
+    //                             Some(yaw),
+    //                             Some(pitch),
+    //                             world,
+    //                         )
+    //                         .await;
+    //                     let x_s = pos.x.to_string();
+    //                     let y_s = pos.y.to_string();
+    //                     let z_s = pos.z.to_string();
+    //                     st.send_player_msg(
+    //                         &player,
+    //                         "tp.done",
+    //                         &[("x", &x_s), ("y", &y_s), ("z", &z_s)],
+    //                     );
+    //                     Ok(1)
+    //                 },
+    //             )),
+    //         ),
+    //     ),
+    // );
 
     let status_node = CommandNode::literal("status").execute(StatusCmd(Arc::clone(&state)));
     let flush_node = CommandNode::literal("flush").execute(FlushCmd(Arc::clone(&state)));
@@ -213,7 +214,7 @@ pub fn build_root_command(state: Arc<ProtectState>) -> Command {
     .then(near_node("n"))
     .then(page_node("page"))
     .then(page_node("p"))
-    .then(tp_node)
+    // .then(tp_node)
     .then(status_node)
     .then(flush_node)
     .then(purge_node)
